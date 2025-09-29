@@ -1,0 +1,77 @@
+-- Diesel & Steel Cutscene Script
+-- Place this in StarterPlayerScripts as a LocalScript
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- References to NPCs/Props
+local Diesel = workspace:WaitForChild("DieselNPC")
+local Steel = workspace:WaitForChild("SteelNPC")
+local Emily = workspace:WaitForChild("EmilyNPC")
+local Truck = workspace:WaitForChild("TruckModel")
+
+-- Simple helper: move camera
+local function moveCamera(part, time)
+	local tween = TweenService:Create(camera, TweenInfo.new(time, Enum.EasingStyle.Sine), {CFrame = part.CFrame})
+	tween:Play()
+	tween.Completed:Wait()
+end
+
+-- Setup
+camera.CameraType = Enum.CameraType.Scriptable
+Diesel.Head.face.Texture = "rbxassetid://0" -- blank face (optional, for dramatic vibe)
+Steel.Head.face.Texture = "rbxassetid://0"
+Emily.Head.face.Texture = "rbxassetid://0"
+
+-- Dialogue system (simple print + BubbleChat)
+local function speak(npc, text, pause)
+	print(npc.Name .. ": " .. text)
+	game:GetService("Chat"):Chat(npc.Head, text, Enum.ChatColor.White)
+	wait(pause or 2)
+end
+
+-- CUTSCENE START
+wait(2)
+moveCamera(workspace:WaitForChild("CamStart"), 2)
+
+speak(Emily, "I... I didn't mean to scare you.", 3)
+speak(Diesel, "You got a reason for being here, kid?", 3)
+speak(Steel, "Nobody rides for cash alone at this hour.", 3)
+
+-- Camera shifts to Emily close-up
+moveCamera(workspace:WaitForChild("CamEmilyClose"), 2)
+speak(Emily, "Please. He's my brother. He... they took him. I need to get to Marlow.", 4)
+
+-- Truck engine sound + idle animation
+local engineSound = Instance.new("Sound", Truck.PrimaryPart)
+engineSound.SoundId = "rbxassetid://9118823105" -- Example truck engine loop
+engineSound.Looped = true
+engineSound.Volume = 2
+engineSound:Play()
+
+moveCamera(workspace:WaitForChild("CamTruck"), 3)
+speak(Diesel, "Marlow's two hundred miles. Through the Hollow.", 3)
+speak(Steel, "If there's trouble at the depot, we either burn it out or walk away.", 4)
+
+-- Truck starts moving forward
+local truckTween = TweenService:Create(Truck.PrimaryPart, TweenInfo.new(5, Enum.EasingStyle.Linear), {CFrame = Truck.PrimaryPart.CFrame * CFrame.new(0,0,-200)})
+truckTween:Play()
+
+speak(Diesel, "The highway moves forward. And so do we.", 4)
+
+-- Fade out
+wait(5)
+local fade = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local frame = Instance.new("Frame", fade)
+frame.BackgroundColor3 = Color3.new(0,0,0)
+frame.Size = UDim2.new(1,0,1,0)
+frame.BackgroundTransparency = 1
+
+TweenService:Create(frame, TweenInfo.new(3), {BackgroundTransparency = 0}):Play()
+wait(3)
+fade:Destroy()
+
+-- Restore camera
+camera.CameraType = Enum.CameraType.Custom
